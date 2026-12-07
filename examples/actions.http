@@ -1,0 +1,18 @@
+@base = http://127.0.0.1:19401
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+POST {{base}}/v1/actions/register_stop
+Content-Type: application/json
+
+{
+  "stop_id": "dock-park",
+  "line": "b3",
+  "area": "West Bend"
+}

@@ -1,0 +1,140 @@
+[
+  {
+    "action": "register_stop",
+    "data": {
+      "stop_id": "dock-park",
+      "line": "b3",
+      "area": "West Bend"
+    },
+    "expect": {
+      "stop_id": "dock-park"
+    }
+  },
+  {
+    "action": "name_stop",
+    "data": {
+      "stop_id": "dock-park",
+      "official_name": "Harbor Steps",
+      "valid_from": "2026-10-01"
+    },
+    "expect": {
+      "official_name": "Harbor Steps"
+    }
+  },
+  {
+    "action": "stage_alias",
+    "data": {
+      "rule_id": "old-mill",
+      "phrase": "Old Mill",
+      "stop_id": "dock-park",
+      "source": "dispatcher",
+      "reason": "Printed on the old timetable",
+      "valid_from": "2026-10-01"
+    },
+    "expect": {
+      "status": "active"
+    }
+  },
+  {
+    "action": "freeze_plan",
+    "data": {
+      "release_id": "october",
+      "service_day": "2026-10-04"
+    },
+    "expect": {
+      "rule_count": 1,
+      "stop_count": 1
+    }
+  },
+  {
+    "action": "check_candidate",
+    "data": {
+      "query": "to Ｏｌｄ Mill",
+      "release_id": "october"
+    },
+    "expect": {
+      "rewritten": "to Harbor Steps"
+    }
+  },
+  {
+    "action": "publish_plan",
+    "data": {
+      "release_id": "october"
+    },
+    "expect": {
+      "published": true
+    }
+  },
+  {
+    "action": "rewrite_query",
+    "data": {
+      "query": "Old Mill"
+    },
+    "expect": {
+      "rewritten": "Harbor Steps"
+    }
+  },
+  {
+    "action": "stage_alias",
+    "data": {
+      "rule_id": "old-mill",
+      "phrase": "Old Mill",
+      "status": "blocked",
+      "source": "dispatcher",
+      "reason": "Alias now points to a closed entrance",
+      "valid_from": "2026-11-01"
+    },
+    "expect": {
+      "status": "blocked"
+    }
+  },
+  {
+    "action": "freeze_plan",
+    "data": {
+      "release_id": "november",
+      "service_day": "2026-11-03"
+    },
+    "expect": {
+      "rule_count": 1
+    }
+  },
+  {
+    "action": "replay_queries",
+    "data": {
+      "base_release": "october",
+      "target_release": "november",
+      "samples": [
+        {
+          "query": "Old Mill"
+        },
+        {
+          "query": "Harbor Steps"
+        }
+      ]
+    },
+    "expect": {
+      "changed_queries": 1
+    }
+  },
+  {
+    "action": "publish_plan",
+    "data": {
+      "release_id": "november",
+      "expected_head": "october"
+    },
+    "expect": {
+      "published": true,
+      "previous_head": "october"
+    }
+  },
+  {
+    "action": "rewrite_query",
+    "data": {
+      "query": "Old Mill"
+    },
+    "expect": {
+      "rewritten": "Old Mill",
+      "blocked_count": 1
+    }
+  }
+]
