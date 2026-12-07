@@ -3,7 +3,7 @@ from collections import Counter
 from collections.abc import Callable
 from sqlite3 import Connection
 
-from . import acceptance, aliases, releases, rewrite, stops
+from . import acceptance, aliases, hotline, releases, rewrite, stops
 
 
 def configure(db: Connection):
@@ -11,6 +11,7 @@ def configure(db: Connection):
     aliases.configure(db)
     releases.configure(db)
     acceptance.configure(db)
+    hotline.configure(db)
 
 
 def _only(data, allowed):
@@ -162,6 +163,83 @@ def upcoming_alias_edits(db, data):
     return acceptance.upcoming(db, data.get("release_id"))
 
 
+HOTLINE_START_FIELDS = (
+    "session_id", "call_id", "prefix", "name_prefix", "station_prefix",
+    "release_id", "service_day",
+    "weights", "call_weights", "call_volumes", "volumes", "shares",
+)
+HOTLINE_ANSWER_FIELDS = ("session_id", "call_id", "answer", "value", "response", "choice", "reply",
+                         "dimension", "field")
+HOTLINE_RESUME_FIELDS = ("session_id", "call_id")
+HOTLINE_PLAN_FIELDS = ("prefix", "name_prefix", "station_prefix", "release_id", "service_day",
+                       "weights", "call_weights", "call_volumes", "volumes", "shares")
+
+
+def hotline_start(db, data):
+    _only(data, HOTLINE_START_FIELDS)
+    return hotline.start(db, data)
+
+
+def start_hotline(db, data):
+    return hotline_start(db, data)
+
+
+def hotline_open(db, data):
+    return hotline_start(db, data)
+
+
+def hotline_search(db, data):
+    return hotline_start(db, data)
+
+
+def hotline_answer(db, data):
+    _only(data, HOTLINE_ANSWER_FIELDS)
+    return hotline.answer(db, data)
+
+
+def answer_hotline(db, data):
+    return hotline_answer(db, data)
+
+
+def hotline_reply(db, data):
+    return hotline_answer(db, data)
+
+
+def hotline_resume(db, data):
+    _only(data, HOTLINE_RESUME_FIELDS)
+    return hotline.resume(db, data)
+
+
+def resume_hotline(db, data):
+    return hotline_resume(db, data)
+
+
+def hotline_continue(db, data):
+    return hotline_resume(db, data)
+
+
+def hotline_session(db, data):
+    return hotline_resume(db, data)
+
+
+def get_hotline_session(db, data):
+    return hotline_resume(db, data)
+
+
+def hotline_plan(db, data):
+    _only(data, HOTLINE_PLAN_FIELDS)
+    return hotline.plan(db, data)
+
+
+def hotline_policy(db, data):
+    return hotline_plan(db, data)
+
+
+def hotline_record_weights(db, data):
+    _only(data, ("weights",))
+    return hotline.record_weights(db, data)
+
+
 ACTIONS: dict[str, Callable[[Connection, dict], dict]] = {
     "register_stop": register_stop,
     "name_stop": name_stop,
@@ -184,4 +262,33 @@ ACTIONS: dict[str, Callable[[Connection, dict], dict]] = {
     "run_review_suite": run_review_suite,
     "list_review_suites": list_review_suites,
     "upcoming_alias_edits": upcoming_alias_edits,
+    "hotline_start": hotline_start,
+    "start_hotline": start_hotline,
+    "hotline_open": hotline_open,
+    "hotline_search": hotline_search,
+    "hotline_answer": hotline_answer,
+    "answer_hotline": answer_hotline,
+    "hotline_reply": hotline_reply,
+    "hotline_resume": hotline_resume,
+    "resume_hotline": resume_hotline,
+    "hotline_continue": hotline_continue,
+    "hotline_session": hotline_session,
+    "get_hotline_session": get_hotline_session,
+    "hotline_plan": hotline_plan,
+    "hotline_policy": hotline_policy,
+    "hotline_record_weights": hotline_record_weights,
+    "triage_start": hotline_start,
+    "triage_answer": hotline_answer,
+    "triage_resume": hotline_resume,
+    "triage_plan": hotline_plan,
 }
+
+# Actions whose repeated client request carries an Idempotency-Key and may be
+# served from the service receipt.  Session-level answer deduplication in
+# hotline.answer makes retries consistent even without a key.
+REPLAY_ACTIONS = frozenset({
+    "hotline_start", "hotline_answer", "hotline_resume",
+    "start_hotline", "hotline_open", "hotline_search",
+    "answer_hotline", "hotline_reply",
+    "resume_hotline", "hotline_continue", "hotline_session", "get_hotline_session",
+})

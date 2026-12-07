@@ -1,0 +1,143 @@
+[
+  {
+    "action": "register_stop",
+    "data": {"stop_id": "qwan-east", "line": "jia", "area": "east"},
+    "expect": {"stop_id": "qwan-east"}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-east", "official_name": "琼湾东站", "valid_from": "2026-10-01"},
+    "expect": {"official_name": "琼湾东站"}
+  },
+  {
+    "action": "register_stop",
+    "data": {"stop_id": "qwan-west-1", "line": "jia", "area": "west"},
+    "expect": {"stop_id": "qwan-west-1"}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-west-1", "official_name": "琼湾西站", "valid_from": "2026-10-01"},
+    "expect": {"official_name": "琼湾西站"}
+  },
+  {
+    "action": "register_stop",
+    "data": {"stop_id": "qwan-west-2", "line": "yi", "area": "west"},
+    "expect": {"stop_id": "qwan-west-2"}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-west-2", "official_name": "琼湾桥站", "valid_from": "2026-10-01"},
+    "expect": {"official_name": "琼湾桥站"}
+  },
+  {
+    "action": "register_stop",
+    "data": {"stop_id": "qwan-west-3", "line": "yi", "area": "west"},
+    "expect": {"stop_id": "qwan-west-3"}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-west-3", "official_name": "琼湾广场站", "valid_from": "2026-10-01"},
+    "expect": {"official_name": "琼湾广场站"}
+  },
+  {
+    "action": "stage_alias",
+    "data": {
+      "rule_id": "qwan-old-map",
+      "phrase": "琼湾旧站牌",
+      "scope": "jia",
+      "stop_id": "qwan-east",
+      "source": "printed_map",
+      "reason": "Printed on the old Qiongwan timetable",
+      "valid_from": "2026-10-01"
+    },
+    "expect": {"status": "active", "scope": "jia"}
+  },
+  {
+    "action": "freeze_plan",
+    "data": {"release_id": "hot-oct", "service_day": "2026-10-04"},
+    "expect": {"release_id": "hot-oct", "rule_count": 1, "stop_count": 4}
+  },
+  {
+    "action": "publish_plan",
+    "data": {"release_id": "hot-oct"},
+    "expect": {"release_id": "hot-oct", "published": true, "previous_head": null}
+  },
+  {
+    "action": "hotline_start",
+    "data": {
+      "session_id": "call-main",
+      "prefix": "琼湾",
+      "weights": {
+        "qwan-east": 0.8,
+        "qwan-west-1": 0.08,
+        "qwan-west-2": 0.06,
+        "qwan-west-3": 0.06
+      }
+    },
+    "expect": {"session_id": "call-main", "phase": "asking", "chosen_dimension": "area", "candidate_count": 4}
+  },
+  {
+    "action": "hotline_resume",
+    "data": {"session_id": "call-main"},
+    "expect": {"session_id": "call-main", "phase": "asking", "resumed": true}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-west-3", "official_name": "海港广场站", "valid_from": "2026-11-01"},
+    "expect": {"official_name": "海港广场站"}
+  },
+  {
+    "action": "register_stop",
+    "data": {"stop_id": "qwan-new", "line": "yi", "area": "west"},
+    "expect": {"stop_id": "qwan-new"}
+  },
+  {
+    "action": "name_stop",
+    "data": {"stop_id": "qwan-new", "official_name": "琼湾新港站", "valid_from": "2026-11-01"},
+    "expect": {"official_name": "琼湾新港站"}
+  },
+  {
+    "action": "freeze_plan",
+    "data": {"release_id": "hot-nov", "service_day": "2026-11-03"},
+    "expect": {"release_id": "hot-nov", "rule_count": 1, "stop_count": 5}
+  },
+  {
+    "action": "publish_plan",
+    "data": {"release_id": "hot-nov", "expected_head": "hot-oct"},
+    "expect": {"release_id": "hot-nov", "published": true, "previous_head": "hot-oct"}
+  },
+  {
+    "action": "hotline_answer",
+    "data": {"session_id": "call-main", "answer": "西区"},
+    "expect": {"session_id": "call-main", "phase": "choose", "dictionary_release_id": "hot-nov"}
+  },
+  {
+    "action": "hotline_answer",
+    "data": {"session_id": "call-main", "answer": "西区"},
+    "expect": {"session_id": "call-main", "phase": "choose", "retry": true}
+  },
+  {
+    "action": "hotline_start",
+    "data": {
+      "session_id": "call-east",
+      "prefix": "琼湾",
+      "weights": {
+        "qwan-east": 0.8,
+        "qwan-west-1": 0.08,
+        "qwan-west-2": 0.06,
+        "qwan-west-3": 0.06
+      }
+    },
+    "expect": {"session_id": "call-east", "phase": "asking", "chosen_dimension": "area"}
+  },
+  {
+    "action": "hotline_answer",
+    "data": {"session_id": "call-east", "answer": "east"},
+    "expect": {"session_id": "call-east", "phase": "report"}
+  },
+  {
+    "action": "hotline_start",
+    "data": {"session_id": "call-rescan", "prefix": "琼湾不存在的开头"},
+    "expect": {"session_id": "call-rescan", "phase": "empty"}
+  }
+]

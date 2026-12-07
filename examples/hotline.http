@@ -1,0 +1,54 @@
+@base = http://127.0.0.1:19401
+
+### 开始一通热线：前缀“琼湾”命中四站，策略返回“问片区”
+POST {{base}}/v1/actions/hotline_start
+Content-Type: application/json
+Idempotency-Key: hotline-start-1
+
+{
+  "session_id": "call-001",
+  "prefix": "琼湾",
+  "service_day": "2026-10-04",
+  "weights": {
+    "qwan-east": 0.8,
+    "qwan-west-1": 0.08,
+    "qwan-west-2": 0.06,
+    "qwan-west-3": 0.06
+  }
+}
+
+### 乘客回答“东区”：剩一站，直接报琼湾东站
+POST {{base}}/v1/actions/hotline_answer
+Content-Type: application/json
+Idempotency-Key: hotline-answer-east
+
+{
+  "session_id": "call-001",
+  "answer": "东区"
+}
+
+### 通话中断后恢复：取回刚才的问题或结果
+POST {{base}}/v1/actions/hotline_resume
+Content-Type: application/json
+
+{
+  "session_id": "call-001"
+}
+
+### 另一通电话回答“西区”：三站念给乘客选
+POST {{base}}/v1/actions/hotline_answer
+Content-Type: application/json
+
+{
+  "session_id": "call-002",
+  "answer": "西区"
+}
+
+### 无状态选问预览（不落会话）
+POST {{base}}/v1/actions/hotline_plan
+Content-Type: application/json
+
+{
+  "prefix": "琼湾",
+  "service_day": "2026-10-04"
+}

@@ -12,9 +12,11 @@
 │   ├── http_api.py       接收 HTTP 请求并返回业务动作的执行结果
 │   └── domain/           公交站点别称词典的业务规则与数据操作
 │       ├── rewrite.py    按最长匹配改写公交站点别称，保留匹配依据
+│       ├── hotline.py    热线前缀定站：单项选问、通话恢复、换版过滤与重试一致
 │       └── workflow.py   将业务动作名称映射到对应的处理函数
 ├── fixtures/             存放场景回放所需的 JSON 数据
-│   └── demo.json         按执行顺序列出演示动作、输入和预期结果
+│   ├── demo.json         按执行顺序列出演示动作、输入和预期结果
+│   └── hotline.json      热线四站场景：选问、中断恢复、词典换版与重试
 ├── tests/                验证业务规则、HTTP 接口和场景回放
 ├── docs/                 HTTP 接口与运行维护说明，含业务场景示例
 ├── DOMAIN.md             说明业务背景、规则和边界条件
@@ -32,7 +34,10 @@ python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 serve
+python3 -m service --db state/hotline.sqlite3 demo --scenario fixtures/hotline.json
 ```
+
+热线定站流程（选问规则、中断恢复、换版过滤）见 [热线说明](docs/HOTLINE.md)。
 
 使用 Python 3.11.2。CLI、HTTP 服务和测试仅依赖标准库。已有 pytest 的环境可直接执行 `pytest -q`。
 
